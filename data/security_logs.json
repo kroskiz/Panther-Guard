@@ -1,0 +1,56 @@
+[
+  {
+    "status": "running",
+    "process_name": "suspicious_hook.dll",
+    "threat_level": "high",
+    "timestamp": "2026-11-29T05:09:48"
+  },
+  {
+    "status": "running",
+    "process_name": "Code.exe",
+    "threat_level": "low",
+    "timestamp": "2026-11-29T05:09:45"
+  },
+  {
+    "status": "running",
+    "process_name": "suspicious_hook.dll",
+    "threat_level": "high",
+    "timestamp": "2026-11-29T04:59:03"
+  },
+  {
+    "status": "running",
+    "process_name": "Code.exe",
+    "threat_level": "low",
+    "timestamp": "2026-11-29T04:59:00"
+  },
+  {
+    "status": "running",
+    "process_name": "chrome.exe",
+    "threat_level": "low",
+    "timestamp": "2026-11-01T10:15:00"
+  },
+  {
+    "status": "running",
+    "process_name": "explorer.exe",
+    "threat_level": "low",
+    "timestamp": "2026-11-01T10:15:05"
+  },
+  {
+    "status": "running",
+    "process_name": "updater.exe",
+    "threat_level": "medium",
+    "timestamp": "2026-11-01T10:16:10"
+  },
+  {
+    "status": "running",
+    "process_name": "unknown_tool.exe",
+    "threat_level": "high",
+    "timestamp": "2026-11-01T10:16:30"
+  },
+  {
+    "status": "stopped",
+    "process_name": "setup_helper.exe",
+    "threat_level": "medium",
+    "timestamp": "2026-11-01T10:17:45"
+  }
+]
