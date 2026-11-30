@@ -4,6 +4,8 @@ from pathlib import Path
 import pandas as pd
 import json
 
+from datetime import datetime
+
 
 
 st.set_page_config(page_title="Panther Guard Dashboard", layout="wide")
@@ -143,7 +145,7 @@ div[role="dialog"] p {
 
 with st.sidebar:
     st.header("Menu")
-    choice = st.radio("Go to", ["Dashboard", "Search","Reports", "Roary AI", "Settings"])
+    choice = st.radio("Go to", ["Dashboard","Reports", "Roary AI", "Settings"])
 
     st.divider()
 
@@ -152,7 +154,15 @@ with st.sidebar:
     if st.button("Refresh Logs", use_container_width=True):
         st.toast("Logs refreshed")
 
-st.title("Good Morning, Panther!")
+hour = datetime.now().hour
+if hour < 12:
+    greeting = "Good Morning"
+elif hour < 18:
+    greeting = "Good Afternoon"
+else:
+    greeting = "Good Evening"
+
+st.title(f"{greeting}, Panther!")
 st.subheader(choice)
 
 df = pd.DataFrame(load_logs())
