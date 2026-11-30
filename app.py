@@ -10,6 +10,8 @@ from src.process_history import classify_scan_status
 from src.process_evidence import collect_file_evidence
 from src.security_rules import COMMAND_LINE_REASONS, assess_process
 
+from roary_helper import get_roary_reply
+
 # ---------------------------------------------------------
 # Page Configuration & FIU Custom Styling
 # ---------------------------------------------------------
@@ -268,7 +270,7 @@ navigation_options = [
 if "navigation_choice" not in st.session_state:
     st.session_state.navigation_choice = navigation_options[0]
 if "auto_scan_enabled" not in st.session_state:
-    st.session_state.auto_scan_enabled = True
+    st.session_state.auto_scan_enabled = False
 
 
 def select_navigation(option):
@@ -288,7 +290,12 @@ for index, option in enumerate(navigation_options):
 navigation_choice = st.session_state.navigation_choice
 
 st.sidebar.markdown("---")
-monitoring_status = "Active Monitoring" if st.session_state.auto_scan_enabled else "Monitoring Paused"
+if not st.session_state.auto_scan_enabled:
+    monitoring_status = "Monitoring Paused"
+elif navigation_choice == navigation_options[0]:
+    monitoring_status = "Active Monitoring"
+else:
+    monitoring_status = "Off Scanner page, auto-scan paused"
 st.sidebar.info(f"System Status: **{monitoring_status}**")
 
 # ---------------------------------------------------------
@@ -347,7 +354,7 @@ if navigation_choice == "🛡️ Security Monitor":
 
         with col1:
             st.subheader("System Process Scanner")
-            manual_scan = st.button("Run System Scan", use_container_width=False)
+            manual_scan = st.button("Run Process Scan", use_container_width=False)
 
             if auto_scan or manual_scan:
                 try:
@@ -580,28 +587,69 @@ elif navigation_choice == "🤖 Roary AI Assistant":
 
     st.markdown("---")
 
-    # Chat interface container
     st.subheader("Chat with Roary")
-    
+
+    gemini_api_key = st.text_input(
+        "Gemini API key (optional)",
+        type="password",
+        key="gemini_api_key_input",
+        help=(
+            "Leave blank to use GEMINI_API_KEY from the environment. "
+            "The entered key is held in this Streamlit session and is not saved to disk."
+        ),
+    )
+    st.caption(
+        "If this dashboard is hosted, its server receives the key. Only enter a key if you trust that host."
+    )
+
     if "messages" not in st.session_state:
         st.session_state.messages = [
-            {"role": "assistant", "content": "Hi! I'm Roary, your Panther Guard AI Assistant. How can I help secure your workstation today?"}
+            {
+                "role": "assistant",
+                "content": "Hi! I'm Roary, your Panther Guard AI Assistant. How can I help secure your workstation today?",
+            }
         ]
 
     for message in st.session_state.messages:
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
 
+    process_records = (
+        st.session_state.get("process_scan_records", [])
+        if st.session_state.get("process_scan_ran", False)
+        else []
+    )
+    if process_records:
+        scan_time = st.session_state.process_scan_time.strftime("%Y-%m-%d %H:%M:%S %Z")
+        st.caption(
+            f"Roary can review all {len(process_records)} processes from the latest successful scan · {scan_time}"
+        )
+    else:
+        st.info(
+            "No process snapshot is available yet. Run a scan in Security Monitor; "
+            "you can still ask general questions."
+        )
     if user_input := st.chat_input("Ask Roary a security question..."):
         st.session_state.messages.append({"role": "user", "content": user_input})
         with st.chat_message("user"):
             st.markdown(user_input)
 
-        # Simulated Roary response (Ready for Gemini API hookup)
-        roary_response = f"**Roary:** I received your query about *'{user_input}'*. The current system telemetry indicates all active background processes are executing within safe baseline thresholds."
-        st.session_state.messages.append({"role": "assistant", "content": roary_response})
         with st.chat_message("assistant"):
+            with st.spinner("Roary is reviewing the latest process snapshot..."):
+                roary_response = get_roary_reply(
+                    user_input,
+                    process_records,
+                    gemini_api_key.strip() or None,
+                )
             st.markdown(roary_response)
+        st.session_state.messages.append(
+            {"role": "assistant", "content": roary_response}
+        )
+
+    st.caption(
+        "When you send a message, your question and all current process records are sent to Google Gemini. "
+        "Raw command lines are not included."
+    )
 
 # ---------------------------------------------------------
 # Page 3: Help & Support
