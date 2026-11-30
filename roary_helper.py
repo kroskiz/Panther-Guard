@@ -19,7 +19,7 @@ import streamlit as st
 
 FIU_BLUE = "#001538"
 FIU_GOLD = "#C5960C"
-GEMINI_MODEL = "gemini-3.8-flash"
+GEMINI_MODEL = "gemini-3.1-flash-lite"
 
 ROOT = Path(__file__).resolve().parent
 ASSETS = ROOT / "assets"
@@ -60,10 +60,8 @@ def get_roary_reply(question: str, events: list[dict]) -> str:
             f"Events: {json.dumps(events[-20:])}\n\n"
             f"Question: {question}"
         )
-        response = client.models.generate_content(
-            model=GEMINI_MODEL,
-            contents=prompt,
-        )
+        chat = client.chats.create(model=GEMINI_MODEL)
+        response = chat.send_message(prompt)
         return response.text
     except Exception as e:
         print("ROARY ERROR:", e)
@@ -119,4 +117,4 @@ def render_roary_helper() -> None:
 
 if __name__ == "__main__":
     st.set_page_config(page_title="Roary Helper", layout="wide")
-    render_roary_helper()render_roary_helper()
+    render_roary_helper()
